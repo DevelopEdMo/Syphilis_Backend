@@ -1,0 +1,362 @@
+{
+	"info": {
+		"_postman_id": "syphilis-backend-api",
+		"name": "Syphilis Backend API",
+		"description": "Colección completa de endpoints para el backend de la aplicación de gestión médica (Sífilis/Gestación). Incluye autenticación JWT, gestión de pacientes, visitas médicas, encuestas y desenlaces.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "Login - Get Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.data && jsonData.data.token) {",
+									"        pm.environment.set(\"token\", jsonData.data.token);",
+									"        console.log(\"Token guardado automáticamente\");",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"usuario_ejemplo\",\n    \"password\": \"contraseña_ejemplo\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/token",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"token"
+							]
+						},
+						"description": "Autentica un usuario y obtiene un token JWT. El token se guarda automáticamente en las variables de entorno para usar en otros requests."
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints relacionados con autenticación"
+		},
+		{
+			"name": "Users",
+			"item": [
+				{
+					"name": "Create User",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"nuevo_usuario\",\n    \"password\": \"contraseña_segura123\",\n    \"nombre\": \"Dr. Juan Pérez\",\n    \"documento\": \"1234567890\",\n    \"empresa\": \"Hospital General\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/user/create",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"user",
+								"create"
+							]
+						},
+						"description": "Crea un nuevo usuario (médico) en el sistema. Requiere autenticación JWT."
+					},
+					"response": []
+				}
+			],
+			"description": "Gestión de usuarios del sistema"
+		},
+		{
+			"name": "Patients",
+			"item": [
+				{
+					"name": "Find Patient by Document",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/patient/find?id=1234567890",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"patient",
+								"find"
+							],
+							"query": [
+								{
+									"key": "id",
+									"value": "1234567890",
+									"description": "Número de documento del paciente"
+								}
+							]
+						},
+						"description": "Busca un paciente por su número de documento. Retorna los datos del paciente si existe."
+					},
+					"response": []
+				}
+			],
+			"description": "Gestión de pacientes"
+		},
+		{
+			"name": "Visits",
+			"item": [
+				{
+					"name": "Create Visit",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"paciente\": {\n        \"documento\": \"1234567890\"\n    },\n    \"visit\": {\n        \"dispositivo\": \"iPhone 12 Pro\",\n        \"posicion\": {\n            \"latitud\": 4.6097,\n            \"longitud\": -74.0817\n        },\n        \"imc\": \"22.5\",\n        \"etnia\": \"Mestizo\",\n        \"num_partos\": 1,\n        \"num_cesareas\": 0,\n        \"num_abortos\": 0,\n        \"num_gravida\": 2,\n        \"ten_sistolica\": 120,\n        \"ten_diastolica\": 80,\n        \"frec_cardiaca\": 72,\n        \"saturacion\": 98,\n        \"edad_gestacional\": 28,\n        \"edad_paciente\": 25,\n        \"tipo_paciente\": \"Gestante\",\n        \"list_antecedentes\": [\n            {\n                \"id\": 1,\n                \"nombre\": \"Hipertensión\",\n                \"activo\": true\n            }\n        ],\n        \"list_alarmas\": [\n            {\n                \"id\": 1,\n                \"nombre\": \"Presión alta\",\n                \"severidad\": \"media\"\n            }\n        ]\n    },\n    \"answers\": [\n        {\n            \"id_dato_encuesta\": 1,\n            \"value\": 1,\n            \"text\": \"Sí\"\n        },\n        {\n            \"id_dato_encuesta\": 2,\n            \"value\": 0,\n            \"text\": \"No\"\n        }\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/visit/create",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"visit",
+								"create"
+							]
+						},
+						"description": "Crea una nueva visita médica completa. Incluye:\n- Creación/búsqueda del paciente por documento\n- Registro de la visita con todos los datos clínicos\n- Respuestas a las encuestas\n\nEl endpoint crea automáticamente el paciente si no existe."
+					},
+					"response": []
+				}
+			],
+			"description": "Gestión de visitas médicas"
+		},
+		{
+			"name": "Content",
+			"item": [
+				{
+					"name": "Get Content List",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/content/list?lastupdate=2020-01-01 00:00:00&module=GESTAPP",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"content",
+								"list"
+							],
+							"query": [
+								{
+									"key": "lastupdate",
+									"value": "2020-01-01 00:00:00",
+									"description": "Fecha de última actualización en formato 'YYYY-MM-DD HH:MM:SS'. Retorna solo contenido actualizado después de esta fecha."
+								},
+								{
+									"key": "module",
+									"value": "GESTAPP",
+									"description": "Nombre del módulo/encuesta (requerido). Ejemplo: 'GESTAPP'"
+								}
+							]
+						},
+						"description": "Obtiene el contenido de encuestas actualizado desde una fecha específica. Retorna:\n- Información de la encuesta\n- Páginas/datos de la encuesta\n- Desenlaces disponibles\n- Fecha de actualización del sistema"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Content Page",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"id_encuesta\": 1,\n    \"tipo\": \"pregunta_texto\",\n    \"contenido\": {\n        \"titulo\": \"¿Tiene antecedentes de hipertensión?\",\n        \"opciones\": [\n            {\n                \"valor\": 1,\n                \"texto\": \"Sí\"\n            },\n            {\n                \"valor\": 0,\n                \"texto\": \"No\"\n            }\n        ],\n        \"requerido\": true\n    },\n    \"orden\": 1,\n    \"terminar_visita\": 0\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/content/update",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"content",
+								"update"
+							]
+						},
+						"description": "Actualiza o crea una página de contenido de encuesta. Si el tipo y id_encuesta ya existen, actualiza el contenido. Si no, crea una nueva entrada.\n\nEl contenido debe ser un objeto JSON que puede tener cualquier estructura según las necesidades de la encuesta."
+					},
+					"response": []
+				}
+			],
+			"description": "Gestión de contenido dinámico de encuestas"
+		},
+		{
+			"name": "Outcomes",
+			"item": [
+				{
+					"name": "Create Outcome",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"paciente\": {\n        \"documento\": \"1234567890\"\n    },\n    \"list\": [\n        {\n            \"id\": 1,\n            \"value\": \"Parto exitoso sin complicaciones\"\n        },\n        {\n            \"id\": 2,\n            \"value\": \"Tratamiento completado\"\n        }\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/outcome/create",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"outcome",
+								"create"
+							]
+						},
+						"description": "Registra uno o múltiples desenlaces (outcomes) para un paciente. Crea automáticamente el paciente si no existe. Cada desenlace tiene un ID y un valor de texto."
+					},
+					"response": []
+				}
+			],
+			"description": "Gestión de desenlaces/resultados de pacientes"
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:5000",
+			"type": "string"
+		}
+	]
+}
+
+
